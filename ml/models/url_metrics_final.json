@@ -1,0 +1,27 @@
+{
+  "A_unseen_dataset": {
+    "own_val_auc": 0.9065,
+    "threshold": 0.81,
+    "phiusiil_auc": 0.7873,
+    "phiusiil_fpr_on_legit": 0.0106,
+    "phiusiil_recall_on_phishing": 0.3012,
+    "n_each": 20000
+  },
+  "B_final_test": {
+    "auc": 0.895,
+    "threshold": 0.81,
+    "benign_fpr_overall": 0.0182,
+    "benign_fpr_by_source": {
+      "kaggle": 0.0187,
+      "phiusiil": 0.0078,
+      "tranco": 0.0238
+    },
+    "recall_by_type_and_source": {
+      "phishing/kaggle": 0.2771,
+      "phishing/phishing_db": 0.649,
+      "phishing/phiusiil": 0.4094,
+      "malware/kaggle": 0.7993,
+      "defacement/kaggle": 0.6207
+    }
+  }
+}

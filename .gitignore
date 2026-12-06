@@ -1,0 +1,13 @@
+﻿venv/
+data/
+__pycache__/
+*.joblib
+.env
+node_modules/
+*.db
+.pytest_cache/
+
+ml/*_out.txt
+tests/pytest_out.txt
+*.pkl
+.venv/

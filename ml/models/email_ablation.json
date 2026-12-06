@@ -1,0 +1,24 @@
+[
+  {
+    "variant": "original (corpus fingerprints left in)",
+    "macro_f1_test": 0.9823,
+    "ham_fpr_all": 0.025,
+    "hard_ham_fpr": 0.2571,
+    "n_hard_ham_test": 35,
+    "recall_spam": 0.9964,
+    "recall_phishing": 1.0,
+    "ENRON_fpr_unseen_corpus": 0.687,
+    "n_enron": 115
+  },
+  {
+    "variant": "masked (fingerprints + HTML/CSS removed)",
+    "macro_f1_test": 0.982,
+    "ham_fpr_all": 0.025,
+    "hard_ham_fpr": 0.2286,
+    "n_hard_ham_test": 35,
+    "recall_spam": 0.9964,
+    "recall_phishing": 1.0,
+    "ENRON_fpr_unseen_corpus": 0.713,
+    "n_enron": 115
+  }
+]

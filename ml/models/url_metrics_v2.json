@@ -1,0 +1,31 @@
+{
+  "best_model": "hist_gb",
+  "threshold": 0.55,
+  "internal_test": {
+    "auc": 0.8603,
+    "default_0.5": {
+      "threshold": 0.5,
+      "precision": 0.9562,
+      "recall": 0.6437,
+      "f1": 0.7694,
+      "fpr": 0.0132,
+      "fp": 266,
+      "fn": 3217
+    },
+    "tuned": {
+      "threshold": 0.55,
+      "precision": 0.9666,
+      "recall": 0.6369,
+      "f1": 0.7679,
+      "fpr": 0.0099,
+      "fp": 199,
+      "fn": 3278
+    }
+  },
+  "external": {
+    "tranco_homepages_fpr": 0.8413,
+    "n_benign": 20000,
+    "phishing_db_recall": 0.9799,
+    "n_phish": 20000
+  }
+}

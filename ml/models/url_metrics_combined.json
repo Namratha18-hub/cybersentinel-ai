@@ -1,0 +1,28 @@
+{
+  "best_model": "random_forest",
+  "val_macro_f1": {
+    "logreg": 0.53,
+    "random_forest": 0.7157,
+    "hist_gb": 0.6486
+  },
+  "test": {
+    "threshold": 0.77,
+    "benign_fpr": 0.0206,
+    "benign_fpr_bare_domain": 0.0402,
+    "benign_fpr_with_path": 0.0074,
+    "recall_by_type": {
+      "defacement": 0.5695,
+      "malware": 0.7144,
+      "phishing": 0.3823
+    },
+    "phishing_recall_bare_domain": 0.5585,
+    "phishing_recall_with_path": 0.2242
+  },
+  "cross_dataset": {
+    "dataset": "PhiUSIIL",
+    "n_legit": 20000,
+    "fpr_on_legit": 0.8586,
+    "n_phish": 20000,
+    "recall_on_phishing": 0.6067
+  }
+}

@@ -1,0 +1,101 @@
+# CyberSentinel AI
+
+A cyber threat detection platform that scans **URLs**, **emails** and **network traffic**, gives each scan a 0-100 risk score with a level (Low, Medium, High, Critical), explains why it was flagged, and shows everything on a live dashboard with instant alerts.
+
+All models are trained on **real, published datasets** (none synthetic). The project reports its weaknesses openly; see "Results and limits".
+
+## Features
+
+- **URL scanner:** character n-gram model, a public phishing blocklist and a trusted-site allowlist; shows which parts of the address raised the score.
+- **Email scanner:** text model plus every link in the email checked by the URL scanner. Wording alone can never rate above Medium.
+- **Network analysis:** upload a flow CSV (CIC-IDS2017 format) or run the demo samples; reports the share of suspicious flows and the attack types.
+- **Dashboard (React):** risk gauge, reasons, live threat feed, charts, "mark as false positive" feedback.
+- **Live alerts:** WebSocket pushes every High or Critical result to the dashboard immediately.
+- **Storage:** SQLite by default; set `DATABASE_URL` to use PostgreSQL.
+
+## Architecture
+
+    React dashboard  <-->  FastAPI  <-->  SQLite / PostgreSQL
+        (Vite)            |   |   |
+                          |   |   +-- network model (Random Forest, CIC-IDS2017)
+                          |   +------ email model (TF-IDF + logistic regression) --> URL scanner for links
+                          +---------- URL model (char n-grams + logistic regression) + blocklist + allowlist
+    WebSocket /ws/alerts pushes High and Critical results to the dashboard
+
+## Data sources
+
+| Module | Dataset | Terms (check each source before reuse) |
+|---|---|---|
+| URL | Kaggle "Malicious URLs dataset" (benign, phishing, malware, defacement) | listed as CC0 on Kaggle |
+| URL | PhiUSIIL Phishing URL dataset (UCI) | CC BY 4.0, cite the dataset paper listed on the UCI page |
+| URL | Tranco top-sites list (benign domains) | research ranking, cite the Tranco paper |
+| URL | Phishing.Database and OpenPhish feeds (phishing hosts, blocklist) | see each project's terms |
+| Email | SpamAssassin public corpus (ham, spam) | public corpus |
+| Email | Nazario phishing corpus (Hugging Face copy, 2018-2024) | CC BY-SA 4.0 |
+| Email | Enron email dataset (CMU), 115-email sample used for testing | credit CMU and the CALO Project |
+| Network | CIC-IDS2017 (Canadian Institute for Cybersecurity, UNB) | public for researchers; cite Sharafaldin, Lashkari and Ghorbani, ICISSP 2018 |
+
+## Results and limits
+
+### URL model (final: character n-grams, 2-4)
+
+The model went through five versions. The first four failed in ways only a second dataset revealed:
+
+| Version | Result |
+|---|---|
+| 1. Hostname-only hand-made features (Tranco + Phishing.Database) | F1 0.77; 14.9% of benign URLs flagged |
+| 2. Hand-made features on the Kaggle dataset | Validation macro-F1 0.80, but 91.5% of legitimate URLs from a second dataset (PhiUSIIL) were flagged |
+| 3. Mixed sources, hand-made features | PhiUSIIL AUC 0.39 (ranking inverted); 85.9% of legitimate URLs flagged |
+| 4. Feature ablation | PhiUSIIL AUC 0.44 (all features) up to 0.70 (host and path-content features) |
+| 5. **Character n-grams (final)** | **Unseen dataset (PhiUSIIL): AUC 0.79; 1.1% of legitimate URLs flagged; 30% of phishing caught** |
+
+Final model on held-out domains (all sources), threshold set for about 2% false alarms: test AUC 0.895. Benign URLs flagged: Kaggle 1.9%, PhiUSIIL 0.8%, Tranco 2.4%. Detection: malware 80%, defacement 62%, phishing 65% (Phishing.Database), 41% (PhiUSIIL), 28% (Kaggle).
+
+### Email model (experimental)
+
+- TF-IDF plus logistic regression on SpamAssassin and Nazario gets macro-F1 0.98 on its own test split. **This is not real performance:** the model separates the corpora by writing style (2002-2005 mailing lists against 2018-2024 phishing), and masking corpus-specific words did not change the score.
+- Tricky legitimate emails (SpamAssassin hard_ham): 23-26% flagged (35 test emails).
+- Enron business email (never seen in training, only 115 emails): **69-71% flagged**.
+- Because of this, the scanner rates wording alone at most Medium. High or Critical needs a link rated High or Critical by the URL scanner, or suspicious wording together with urgent language and links.
+
+### Network model (CIC-IDS2017)
+
+Random Forest, split by time blocks of 2,000 flows so no attack burst appears in both train and test; alert threshold set at 1% false alarms on normal traffic (actual 1.5%).
+
+| Attack | Detected | Test flows |
+|---|---|---|
+| Bot | 100% | 448 |
+| Brute force (FTP and SSH) | 100% | 1,489 |
+| DDoS | 100% | 14,084 |
+| PortScan | 100% | 8,846 |
+| DoS | 98.9% | 16,193 |
+| Web attack | 98.7% | 159 |
+
+Removing `Destination Port` (a possible shortcut) leaves AUC at 0.9986. An Isolation Forest trained on normal traffic only (no labels) reaches AUC 0.78 but catches only 0-20% of attacks.
+
+## Limitations
+
+- URL text alone cannot see page content or domain age; phishing that looks like an ordinary site is often missed.
+- The email data is old and uneven, and the false-alarm rate on normal business email is high. Treat the email scanner as a proof of concept.
+- CIC-IDS2017 comes from one lab network in 2017, each attack ran once, and published research has found labelling errors in it. About 44% of the test flows are attacks, which is far more than on a real network. Results show performance on this benchmark, not on a live network. Infiltration and Heartbleed were dropped (47 flows).
+- The traffic simulator in `tools/` uses training URLs and is for demos only.
+
+## Run it
+
+    python -m venv venv
+    venv\Scripts\activate
+    python -m pip install -r requirements.txt
+    python -m uvicorn backend.app.main:app --reload
+    (second terminal)  cd frontend ; npm install ; npm run dev
+
+Open http://localhost:5173. The trained models and datasets are not in the repository; the scripts in `ml/` rebuild them from the original sources. Tests: `python -m pytest tests -q`.
+
+## API
+
+`POST /scan/url`, `POST /scan/email`, `POST /scan/network`, `POST /scan/network/sample`, `GET /threats`, `GET /scans`, `GET /scans/{id}`, `GET /stats`, `POST /feedback`, `WS /ws/alerts`. Interactive docs at http://127.0.0.1:8000/docs.
+
+## Screenshots
+
+![Dashboard](docs/dashboard.png)
+![Email scan](docs/email.png)
+![Network analysis](docs/network.png)

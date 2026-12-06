@@ -1,0 +1,32 @@
+{
+  "best_model": "logreg",
+  "val_macro_f1": {
+    "naive_bayes": 0.9689,
+    "logreg": 0.9834
+  },
+  "test": {
+    "threshold": 0.37,
+    "auc_ham_vs_rest": 0.9994,
+    "ham_fpr_overall": 0.025,
+    "ham_fpr_by_source": {
+      "sa_easy_ham": 0.0091,
+      "sa_easy_ham_2": 0.0102,
+      "sa_hard_ham": 0.2571
+    },
+    "recall_spam": 0.9964,
+    "recall_phishing": 1.0,
+    "test_counts": {
+      "ham": 561,
+      "spam": 278,
+      "phishing": 199
+    }
+  },
+  "era_test": {
+    "threshold": 0.35,
+    "ham_fpr": 0.025,
+    "recall_same_era_phishing_2018_2021": 1.0,
+    "n_same_era": 102,
+    "recall_later_era_phishing_2022_2024": 0.9905,
+    "n_later_era": 740
+  }
+}

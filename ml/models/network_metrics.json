@@ -1,0 +1,169 @@
+{
+  "split_counts": {
+    "train": {
+      "Benign": 245427,
+      "Bot": 1114,
+      "BruteForce": 5736,
+      "DDoS": 73384,
+      "DoS": 65278,
+      "PortScan": 65497,
+      "WebAttack": 1820
+    },
+    "val": {
+      "Benign": 51143,
+      "Bot": 386,
+      "BruteForce": 1925,
+      "DDoS": 12532,
+      "DoS": 18529,
+      "PortScan": 16351,
+      "WebAttack": 164
+    },
+    "test": {
+      "Benign": 53430,
+      "Bot": 448,
+      "BruteForce": 1489,
+      "DDoS": 14084,
+      "DoS": 16193,
+      "PortScan": 8846,
+      "WebAttack": 159
+    }
+  },
+  "all_features": {
+    "variant": "all features",
+    "threshold": 0.2,
+    "benign_false_alarm_rate": 0.0146,
+    "auc_benign_vs_attack": 0.9989,
+    "attack_detection_rate_at_threshold": {
+      "Bot": 1.0,
+      "BruteForce": 1.0,
+      "DDoS": 1.0,
+      "DoS": 0.9889,
+      "PortScan": 1.0,
+      "WebAttack": 0.9874
+    },
+    "per_class_argmax": {
+      "Benign": {
+        "precision": 0.99,
+        "recall": 0.996,
+        "f1": 0.993,
+        "n_test": 53430
+      },
+      "Bot": {
+        "precision": 0.935,
+        "recall": 0.989,
+        "f1": 0.961,
+        "n_test": 448
+      },
+      "BruteForce": {
+        "precision": 0.998,
+        "recall": 0.999,
+        "f1": 0.998,
+        "n_test": 1489
+      },
+      "DDoS": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "n_test": 14084
+      },
+      "DoS": {
+        "precision": 0.997,
+        "recall": 0.969,
+        "f1": 0.983,
+        "n_test": 16193
+      },
+      "PortScan": {
+        "precision": 0.983,
+        "recall": 0.998,
+        "f1": 0.99,
+        "n_test": 8846
+      },
+      "WebAttack": {
+        "precision": 0.955,
+        "recall": 0.925,
+        "f1": 0.939,
+        "n_test": 159
+      }
+    }
+  },
+  "without_destination_port": {
+    "variant": "without Destination Port",
+    "threshold": 0.29,
+    "benign_false_alarm_rate": 0.0142,
+    "auc_benign_vs_attack": 0.9986,
+    "attack_detection_rate_at_threshold": {
+      "Bot": 0.9955,
+      "BruteForce": 0.9987,
+      "DDoS": 0.9999,
+      "DoS": 0.9804,
+      "PortScan": 0.9997,
+      "WebAttack": 0.9371
+    },
+    "per_class_argmax": {
+      "Benign": {
+        "precision": 0.988,
+        "recall": 0.996,
+        "f1": 0.992,
+        "n_test": 53430
+      },
+      "Bot": {
+        "precision": 0.924,
+        "recall": 0.98,
+        "f1": 0.951,
+        "n_test": 448
+      },
+      "BruteForce": {
+        "precision": 0.999,
+        "recall": 0.989,
+        "f1": 0.994,
+        "n_test": 1489
+      },
+      "DDoS": {
+        "precision": 0.999,
+        "recall": 1.0,
+        "f1": 1.0,
+        "n_test": 14084
+      },
+      "DoS": {
+        "precision": 0.997,
+        "recall": 0.964,
+        "f1": 0.98,
+        "n_test": 16193
+      },
+      "PortScan": {
+        "precision": 0.983,
+        "recall": 0.998,
+        "f1": 0.99,
+        "n_test": 8846
+      },
+      "WebAttack": {
+        "precision": 0.98,
+        "recall": 0.912,
+        "f1": 0.945,
+        "n_test": 159
+      }
+    }
+  },
+  "isolation_forest": {
+    "auc_benign_vs_attack": 0.7804,
+    "benign_false_alarm_rate": 0.0138,
+    "attack_detection_rate": {
+      "Bot": 0.0089,
+      "BruteForce": 0.0,
+      "DDoS": 0.0853,
+      "DoS": 0.1991,
+      "PortScan": 0.0003,
+      "WebAttack": 0.0189
+    }
+  },
+  "top_features": {
+    "Destination Port": 0.094,
+    "Init_Win_bytes_backward": 0.065,
+    "Total Length of Fwd Packets": 0.046,
+    "Subflow Fwd Bytes": 0.037,
+    "Packet Length Mean": 0.036,
+    "Avg Bwd Segment Size": 0.035,
+    "Flow Bytes/s": 0.032,
+    "Average Packet Size": 0.032
+  }
+}
