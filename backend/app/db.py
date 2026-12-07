@@ -12,12 +12,32 @@ engine = create_engine(
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 Base = declarative_base()
 
+
 def utcnow():
     return datetime.now(timezone.utc)
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True)
+    email = Column(String(255), unique=True, index=True)
+    password_hash = Column(String(300))
+    is_demo = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
+
 
 class Scan(Base):
     __tablename__ = "scans"
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=True)
     kind = Column(String(20), default="url", index=True)      # url | email | network
     input = Column(Text)
     host = Column(String(255), index=True)
@@ -31,12 +51,14 @@ class Scan(Base):
                                cascade="all, delete-orphan")
     feedback = relationship("Feedback", back_populates="scan", cascade="all, delete-orphan")
 
+
 class Explanation(Base):
     __tablename__ = "explanations"
     scan_id = Column(Integer, ForeignKey("scans.id"), primary_key=True)
     reasons = Column(JSON)
     fragments = Column(JSON)
     scan = relationship("Scan", back_populates="explanation")
+
 
 class Feedback(Base):
     __tablename__ = "feedback"

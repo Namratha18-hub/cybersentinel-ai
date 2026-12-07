@@ -28,8 +28,8 @@ def test_rule_reasons_quiet_for_normal_host():
 def test_announce_only_for_high_and_critical(monkeypatch):
     from backend.app import main
     seen = []
-    monkeypatch.setattr(main.hub, "publish", lambda m: seen.append(m))
-    row = SimpleNamespace(id=1, kind="url", host="x.com", input="x", threat_type=None,
+    monkeypatch.setattr(main.hub, "publish", lambda uid, m: seen.append(m))
+    row = SimpleNamespace(id=1, user_id=1, kind="url", host="x.com", input="x", threat_type=None,
                           risk_score=10, level="Low", created_at=datetime.now())
     main.announce(row)
     assert seen == []
