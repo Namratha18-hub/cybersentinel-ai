@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import NetworkPanel from './NetworkPanel.jsx'
+import HistoryPanel from './HistoryPanel.jsx'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts'
 
 const API = 'http://127.0.0.1:8000'
@@ -248,6 +249,7 @@ export default function App() {
       </section>
 
       <NetworkPanel onDone={refresh} />
+      <HistoryPanel refreshKey={stats ? stats.total_scans : 0} />
 
       <section className="card">
         <h2>Live threat feed</h2>
