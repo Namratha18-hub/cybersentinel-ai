@@ -245,3 +245,11 @@ async def ws_alerts(ws: WebSocket):
         hub.drop(ws)
     except Exception:
         hub.drop(ws)
+
+# ---- serve the built dashboard (production). Keep this at the end of the file.
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if _DIST.exists():
+    app.mount("/", StaticFiles(directory=str(_DIST), html=True), name="web")

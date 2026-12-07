@@ -11,3 +11,5 @@ ml/*_out.txt
 tests/pytest_out.txt
 *.pkl
 .venv/
+
+frontend/dist/

@@ -3,7 +3,9 @@ import NetworkPanel from './NetworkPanel.jsx'
 import HistoryPanel from './HistoryPanel.jsx'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts'
 
-const API = 'http://127.0.0.1:8000'
+const DEV = import.meta.env.DEV
+const API = DEV ? 'http://127.0.0.1:8000' : ''
+const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + (DEV ? '127.0.0.1:8000' : location.host) + '/ws/alerts'
 const COLORS = { Low: '#22c55e', Medium: '#eab308', High: '#f97316', Critical: '#ef4444' }
 const LEVELS = ['Low', 'Medium', 'High', 'Critical']
 const EXAMPLES = {
@@ -68,7 +70,7 @@ export default function App() {
     let timer = null
     let stopped = false
     const connect = () => {
-      ws = new WebSocket('ws://127.0.0.1:8000/ws/alerts')
+      ws = new WebSocket(WS_URL)
       ws.onopen = () => setLiveOn(true)
       ws.onmessage = (e) => {
         try { setLiveAlert(JSON.parse(e.data)) } catch (err) { /* ignore bad message */ }

@@ -95,7 +95,7 @@ Removing `Destination Port` (a possible shortcut) leaves AUC at 0.9986. An Isola
     python -m uvicorn backend.app.main:app --reload
     (second terminal)  cd frontend ; npm install ; npm run dev
 
-Open http://localhost:5173. The trained models and datasets are not in the repository; the scripts in `ml/` rebuild them from the original sources. Tests: `python -m pytest tests -q`.
+Open http://localhost:5173. The datasets are not in the repository; the scripts in `ml/` rebuild everything from the original sources. The three small trained models used by the live demo (about 19 MB) are in `deploy_assets/`, together with the blocklist and a small replay sample. Tests: `python -m pytest tests -q`.
 
 ## API
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
-const API = 'http://127.0.0.1:8000'
+const DEV = import.meta.env.DEV
+const API = DEV ? 'http://127.0.0.1:8000' : ''
 const COLORS = { Low: '#22c55e', Medium: '#eab308', High: '#f97316', Critical: '#ef4444' }
 
 export default function NetworkPanel({ onDone }) {
