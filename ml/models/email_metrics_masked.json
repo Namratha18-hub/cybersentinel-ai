@@ -1,0 +1,13 @@
+{
+  "threshold": 0.54,
+  "macro_f1_test": 0.9655,
+  "ham_fpr_all": 0.0204,
+  "ENRON_unseen_people_fpr": 0.0281,
+  "n_enron_test_emails": 713,
+  "n_enron_test_people": 29,
+  "hard_ham_fpr": 0.1429,
+  "n_hard_ham": 35,
+  "easy_ham_fpr": 0.0019,
+  "recall_spam": 0.9676,
+  "recall_phishing": 0.9899
+}

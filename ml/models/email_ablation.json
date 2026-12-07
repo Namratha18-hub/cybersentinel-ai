@@ -7,8 +7,8 @@
     "n_hard_ham_test": 35,
     "recall_spam": 0.9964,
     "recall_phishing": 1.0,
-    "ENRON_fpr_unseen_corpus": 0.687,
-    "n_enron": 115
+    "ENRON_fpr_unseen_corpus": 0.662,
+    "n_enron": 4414
   },
   {
     "variant": "masked (fingerprints + HTML/CSS removed)",
@@ -18,7 +18,7 @@
     "n_hard_ham_test": 35,
     "recall_spam": 0.9964,
     "recall_phishing": 1.0,
-    "ENRON_fpr_unseen_corpus": 0.713,
-    "n_enron": 115
+    "ENRON_fpr_unseen_corpus": 0.6681,
+    "n_enron": 4414
   }
 ]

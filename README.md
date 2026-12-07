@@ -32,7 +32,7 @@ All models are trained on **real, published datasets** (none synthetic). The pro
 | URL | Phishing.Database and OpenPhish feeds (phishing hosts, blocklist) | see each project's terms |
 | Email | SpamAssassin public corpus (ham, spam) | public corpus |
 | Email | Nazario phishing corpus (Hugging Face copy, 2018-2024) | CC BY-SA 4.0 |
-| Email | Enron email dataset (CMU), 115-email sample used for testing | credit CMU and the CALO Project |
+| Email | Enron email dataset (CMU), 4,414-email sample from 149 people, used for training and testing | credit CMU and the CALO Project |
 | Network | CIC-IDS2017 (Canadian Institute for Cybersecurity, UNB) | public for researchers; cite Sharafaldin, Lashkari and Ghorbani, ICISSP 2018 |
 
 ## Results and limits
@@ -53,11 +53,18 @@ Final model on held-out domains (all sources), threshold set for about 2% false 
 
 ### Email model (experimental)
 
-- TF-IDF plus logistic regression on SpamAssassin and Nazario gets macro-F1 0.98 on its own test split. **This is not real performance:** the model separates the corpora by writing style (2002-2005 mailing lists against 2018-2024 phishing), and masking corpus-specific words did not change the score.
-- Tricky legitimate emails (SpamAssassin hard_ham): 23-26% flagged (35 test emails).
-- Enron business email (never seen in training, only 115 emails): **69-71% flagged**.
-- Because of this, the scanner rates wording alone at most Medium. High or Critical needs a link rated High or Critical by the URL scanner, or suspicious wording together with urgent language and links.
+Trained on SpamAssassin (ham and spam), the Nazario phishing corpus (2018-2024) and a sample of 4,414 Enron business emails from 149 people. Whole Enron people are held out for testing (29 people, 713 emails), and corpus-specific words (company name, the collector's mailbox name, HTML and CSS terms) are masked before training.
 
+| Test | Result |
+|---|---|
+| Normal business email from people never seen in training (713 emails) | 2.8% flagged |
+| Tricky legitimate email (SpamAssassin hard_ham, 35 emails) | 14% flagged (5 emails) |
+| Phishing caught | 99% |
+| Spam caught | 97% |
+
+How this changed: before Enron emails were added to training, **66%** of 4,414 unseen Enron emails were flagged, and the earlier 98% macro-F1 only showed that the model could tell which corpus an email came from. Masking the corpus words changed the false-alarm rate by only 0.3 points, so the improvement is not from the word "enron".
+
+Caveats: the held-out people come from the same 1999-2002 company, so vocabulary such as "gas" may still help; a few collection leftovers (for example "org" from the collector's domain) still carry weight; phishing comes from a single collection; and modern newsletters, receipts and bank notices are untested. In the live scanner, wording alone never rates above Medium, and High or Critical needs a dangerous link or urgent wording together with links.
 ### Network model (CIC-IDS2017)
 
 Random Forest, split by time blocks of 2,000 flows so no attack burst appears in both train and test; alert threshold set at 1% false alarms on normal traffic (actual 1.5%).
@@ -76,7 +83,7 @@ Removing `Destination Port` (a possible shortcut) leaves AUC at 0.9986. An Isola
 ## Limitations
 
 - URL text alone cannot see page content or domain age; phishing that looks like an ordinary site is often missed.
-- The email data is old and uneven, and the false-alarm rate on normal business email is high. Treat the email scanner as a proof of concept.
+- The email data is old and uneven (2002-2005 mailing lists, 1999-2002 corporate email, 2018-2024 phishing from one collection), so the email scanner is a proof of concept.
 - CIC-IDS2017 comes from one lab network in 2017, each attack ran once, and published research has found labelling errors in it. About 44% of the test flows are attacks, which is far more than on a real network. Results show performance on this benchmark, not on a live network. Infiltration and Heartbleed were dropped (47 flows).
 - The traffic simulator in `tools/` uses training URLs and is for demos only.
 

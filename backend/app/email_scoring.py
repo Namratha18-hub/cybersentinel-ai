@@ -3,7 +3,7 @@ import numpy as np
 import joblib
 from .scoring import scan_url, ROOT
 
-B = joblib.load(ROOT / "ml/models/email_model.joblib")
+B = joblib.load(ROOT / "ml/models/email_model_masked.joblib")
 VEC, MODEL, THR = B["vectorizer"], B["model"], B["threshold"]
 CL = list(MODEL.classes_)
 HAM = CL.index("ham")
@@ -13,6 +13,15 @@ URGENT = ["verify your account", "account has been suspended", "account suspende
           "immediately", "within 24 hours", "confirm your password", "update your password",
           "click here", "unusual activity", "security alert", "your account will be"]
 ORDER = {"Low": 0, "Medium": 1, "High": 2, "Critical": 3}
+FP_RE = re.compile(r"\b(enron|ect|hou|houston|corp|eott|monkey|jose|nbsp|emailaddr|mailman|wrote|spamassassin|sightings|razor|spambayes|listinfo|sourceforge|ximian|forwarded)\b")
+CSS_RE = re.compile(r"\b(px|font|style|color|width|height|padding|margin|border|display|table|td|tr|div|span|class|href|rgb|arial|helvetica|sans|serif|bgcolor|align|webkit|important|body|html|img|src|alt|amp|quot)\b")
+
+def _mask(t):
+    t = re.sub(r"&#?\w+;?", " ", t)
+    t = re.sub(r"\{[^}]*\}", " ", t)
+    t = FP_RE.sub(" ", t)
+    t = CSS_RE.sub(" ", t)
+    return re.sub(r"\s+", " ", t).strip()
 
 def prep(subject, body):
     t = (subject + "\n" + body)[:6000].lower()
@@ -22,7 +31,7 @@ def prep(subject, body):
     t = re.sub(r"^(\s*(re|fw|fwd)\s*:\s*)+", "", t)
     t = re.sub(r"^\s*(\[[^\]]{1,30}\]\s*)+", "", t)
     t = t.replace(">", " ")
-    return re.sub(r"\s+", " ", t).strip()
+    return _mask(t)
 
 def top_words(x, n=5):
     coef = MODEL.coef_

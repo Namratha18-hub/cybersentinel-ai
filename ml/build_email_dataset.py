@@ -71,7 +71,7 @@ for tp in sorted((RAW / "spamassassin").glob("*.tar.bz2")):
         for m in tf:
             if m.isfile() and not m.name.endswith("cmds"):
                 try:
-                    add(parse(tf.extractfile(m).read()), label, "sa_" + group)
+                    add(parse(tf.extractfile(m).read()), label, ("enron:" + m.name.split("/")[1]) if group == "enron_sample" else "sa_" + group)
                 except Exception:
                     pass
     print("read", tp.name, "->", len(rows), "emails so far")
