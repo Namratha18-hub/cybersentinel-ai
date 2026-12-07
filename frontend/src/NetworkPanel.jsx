@@ -34,7 +34,7 @@ export default function NetworkPanel({ onDone }) {
     if (!f) return
     const rd = new FileReader()
     rd.onload = () => call('/scan/network', { csv: String(rd.result) })
-    rd.readAsText(f.slice(0, 15 * 1024 * 1024))
+    rd.readAsText(f.slice(0, 4 * 1024 * 1024))
     e.target.value = ''
   }
 

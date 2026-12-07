@@ -96,7 +96,7 @@ class EmailIn(BaseModel):
 
 
 class NetIn(BaseModel):
-    csv: str = Field(max_length=20_000_000)
+    csv: str = Field(max_length=5_000_000)
 
 
 class NetSampleIn(BaseModel):
