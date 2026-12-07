@@ -20,4 +20,4 @@ COPY --chown=user deploy_assets/processed ./data/processed
 COPY --chown=user deploy_assets/raw ./data/raw
 COPY --chown=user --from=web /web/dist ./frontend/dist
 EXPOSE 7860
-CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD python -m uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-7860}
