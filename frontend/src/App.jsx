@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
 import NetworkPanel from './NetworkPanel.jsx'
 import HistoryPanel from './HistoryPanel.jsx'
+import Login from './Login.jsx'
+import { authFetch as fetch, getToken, clearToken } from './api.js'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts'
 
 const DEV = import.meta.env.DEV
@@ -31,7 +33,7 @@ function Gauge({ score, level }) {
   )
 }
 
-export default function App() {
+function Dashboard({ user, onLogout }) {
   const [mode, setMode] = useState('url')
   const [url, setUrl] = useState('')
   const [subject, setSubject] = useState('')
@@ -70,7 +72,7 @@ export default function App() {
     let timer = null
     let stopped = false
     const connect = () => {
-      ws = new WebSocket(WS_URL)
+      ws = new WebSocket(WS_URL + '?token=' + encodeURIComponent(getToken() || ''))
       ws.onopen = () => setLiveOn(true)
       ws.onmessage = (e) => {
         try { setLiveAlert(JSON.parse(e.data)) } catch (err) { /* ignore bad message */ }
@@ -132,6 +134,8 @@ export default function App() {
         <span className={online ? 'dot on' : 'dot off'} />
         <span className="muted">{online ? 'API connected' : 'API offline'}</span>
         <span className="muted">{liveOn ? ' / live alerts on' : ' / live alerts off'}</span>
+        <span className="muted"> / {user.email}{user.is_demo ? ' (demo)' : ''}</span>
+        <button type="button" className="ghost small" onClick={onLogout}>Log out</button>
       </header>
       {liveAlert && (
         <div className="alertbar" style={{ borderColor: COLORS[liveAlert.level] }}>
@@ -276,4 +280,36 @@ export default function App() {
       </section>
     </div>
   )
+}
+
+export default function App() {
+  const [user, setUser] = useState(null)
+  const [checking, setChecking] = useState(!!getToken())
+
+  useEffect(() => {
+    if (!getToken()) {
+      setChecking(false)
+      return
+    }
+    fetch(`${API}/auth/me`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((u) => setUser(u))
+      .catch(() => setUser(null))
+      .finally(() => setChecking(false))
+  }, [])
+
+  useEffect(() => {
+    const h = () => setUser(null)
+    window.addEventListener('auth-expired', h)
+    return () => window.removeEventListener('auth-expired', h)
+  }, [])
+
+  function logout() {
+    clearToken()
+    setUser(null)
+  }
+
+  if (checking) return <div className="app"><p className="muted">Loading...</p></div>
+  if (!user) return <Login onLogin={setUser} />
+  return <Dashboard user={user} onLogout={logout} />
 }

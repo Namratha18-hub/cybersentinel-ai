@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { authFetch as fetch } from './api.js'
 
 const DEV = import.meta.env.DEV
 const API = DEV ? 'http://127.0.0.1:8000' : ''

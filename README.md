@@ -13,6 +13,7 @@ All models are trained on **real, published datasets** (none synthetic). The pro
 - **Network analysis:** upload a flow CSV (CIC-IDS2017 format) or run the demo samples; reports the share of suspicious flows and the attack types.
 - **Dashboard (React):** risk gauge, reasons, live threat feed, charts, "mark as false positive" feedback.
 - **Live alerts:** WebSocket pushes every High or Critical result to the dashboard immediately.
+- **Accounts:** register and log in, or continue as a temporary demo user. Passwords are hashed with scrypt, sessions use signed tokens, and each user sees only their own scans, history and live alerts.
 - **Storage:** SQLite by default; set `DATABASE_URL` to use PostgreSQL.
 
 ## Architecture
@@ -88,6 +89,7 @@ Removing `Destination Port` (a possible shortcut) leaves AUC at 0.9986. An Isola
 - The email data is old and uneven (2002-2005 mailing lists, 1999-2002 corporate email, 2018-2024 phishing from one collection), so the email scanner is a proof of concept.
 - CIC-IDS2017 comes from one lab network in 2017, each attack ran once, and published research has found labelling errors in it. About 44% of the test flows are attacks, which is far more than on a real network. Results show performance on this benchmark, not on a live network. Infiltration and Heartbleed were dropped (47 flows).
 - The traffic simulator in `tools/` uses training URLs and is for demos only.
+- Accounts have no password reset or email verification. On free hosting the database is temporary, so accounts and scan history are wiped whenever the service restarts.
 
 ## Run it
 
@@ -101,7 +103,7 @@ Open http://localhost:5173. The datasets are not in the repository; the scripts 
 
 ## API
 
-`POST /scan/url`, `POST /scan/email`, `POST /scan/network`, `POST /scan/network/sample`, `GET /threats`, `GET /scans`, `GET /scans/{id}`, `GET /stats`, `POST /feedback`, `WS /ws/alerts`. Interactive docs at http://127.0.0.1:8000/docs.
+`POST /auth/register`, `POST /auth/login`, `POST /auth/demo`, `GET /auth/me`, `POST /scan/url`, `POST /scan/email`, `POST /scan/network`, `POST /scan/network/sample`, `GET /threats`, `GET /scans`, `GET /scans/{id}`, `GET /stats`, `POST /feedback`, `WS /ws/alerts`. All scan endpoints need the token returned by the login endpoints. Interactive docs at http://127.0.0.1:8000/docs.
 
 ## Screenshots
 
