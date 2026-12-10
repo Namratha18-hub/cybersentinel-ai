@@ -43,6 +43,7 @@ export default function NetworkPanel({ onDone }) {
     <section className="card netpanel">
       <h2>Network traffic analysis</h2>
       <p className="muted">Analyze a batch of network flows. Use the demo samples or upload a CIC-IDS2017 style flow CSV.</p>
+      <p className="note">The model recognises attack types it was trained on. In testing it caught a median of 64% of attack types it had never seen, so a Low result means no known attack pattern was found, not that the traffic is proven safe.</p>
       <div className="netbtns">
         <button disabled={busy} onClick={() => call('/scan/network/sample', { attack_share: 0.3, n: 200 })}>
           {busy ? 'Analyzing...' : 'Analyze mixed sample (30% attacks)'}
