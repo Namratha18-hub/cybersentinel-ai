@@ -83,10 +83,32 @@ Random Forest, split by time blocks of 2,000 flows so no attack burst appears in
 
 Removing `Destination Port` (a possible shortcut) leaves AUC at 0.9986. An Isolation Forest trained on normal traffic only (no labels) reaches AUC 0.78 but catches only 0-20% of attacks.
 
+### Network model on attacks it has never seen
+
+The table above measures attack types that were in the training data. To test generalisation, each attack type was held out of training in turn (a smaller model with 40 trees and capped samples; alert threshold set for 1% false alarms on normal traffic) and then scored on the hidden attack. This is the "Unseen attack types" test:
+
+| Held-out attack | Detected |
+|---|---|
+| DoS slowloris | 97% |
+| Web attack XSS | 96% |
+| Web attack brute force | 86% |
+| DoS Slowhttptest | 70% |
+| FTP-Patator | 64% |
+| DDoS | 64% |
+| DoS GoldenEye | 56% |
+| DoS Hulk | 50% |
+| SSH-Patator | 7% |
+| PortScan | 1% |
+| Bot | 0% |
+
+Median 64%, mean 54%. Normal-traffic false alarms stayed between 0.6% and 0.9% in every run.
+
+Reading: detection of unfamiliar attacks is partial and uneven. The model catches attacks that resemble ones it has seen, but misses attacks whose individual flows look like normal traffic. A port scan is many tiny flows that look harmless one at a time, and bot traffic is low-volume. Catching those needs features computed across many flows from the same source over time, which this per-flow dataset does not provide. Treat the 98-100% figures as detection of attack types present in the training data, not of new attacks.
 ## Limitations
 
 - URL text alone cannot see page content or domain age; phishing that looks like an ordinary site is often missed.
 - The email data is old and uneven (2002-2005 mailing lists, 1999-2002 corporate email, 2018-2024 phishing from one collection), so the email scanner is a proof of concept.
+- The network model behaves like a signature matcher: it detects attack types it was trained on, and in a leave-one-attack-out test it caught a median of 64% of unseen attacks (range 0-97%).
 - CIC-IDS2017 comes from one lab network in 2017, each attack ran once, and published research has found labelling errors in it. About 44% of the test flows are attacks, which is far more than on a real network. Results show performance on this benchmark, not on a live network. Infiltration and Heartbleed were dropped (47 flows).
 - The traffic simulator in `tools/` uses training URLs and is for demos only.
 - Accounts have no password reset or email verification. On free hosting the database is temporary, so accounts and scan history are wiped whenever the service restarts.

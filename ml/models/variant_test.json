@@ -1,0 +1,101 @@
+[
+  {
+    "held_out":"DoS Hulk",
+    "kind":"unseen variant of a known family",
+    "n_test":30000,
+    "detected":0.4994,
+    "benign_false_alarm":0.0069,
+    "most_common_label":"Benign",
+    "share_with_that_label":0.981
+  },
+  {
+    "held_out":"DoS GoldenEye",
+    "kind":"unseen variant of a known family",
+    "n_test":10286,
+    "detected":0.5563,
+    "benign_false_alarm":0.0073,
+    "most_common_label":"Benign",
+    "share_with_that_label":0.589
+  },
+  {
+    "held_out":"DoS slowloris",
+    "kind":"unseen variant of a known family",
+    "n_test":5385,
+    "detected":0.9701,
+    "benign_false_alarm":0.0069,
+    "most_common_label":"DoS",
+    "share_with_that_label":0.918
+  },
+  {
+    "held_out":"DoS Slowhttptest",
+    "kind":"unseen variant of a known family",
+    "n_test":5228,
+    "detected":0.7045,
+    "benign_false_alarm":0.0068,
+    "most_common_label":"Benign",
+    "share_with_that_label":0.581
+  },
+  {
+    "held_out":"FTP-Patator",
+    "kind":"unseen variant of a known family",
+    "n_test":5931,
+    "detected":0.6392,
+    "benign_false_alarm":0.0067,
+    "most_common_label":"Benign",
+    "share_with_that_label":0.802
+  },
+  {
+    "held_out":"SSH-Patator",
+    "kind":"unseen variant of a known family",
+    "n_test":3219,
+    "detected":0.0662,
+    "benign_false_alarm":0.007,
+    "most_common_label":"Benign",
+    "share_with_that_label":0.947
+  },
+  {
+    "held_out":"Web Attack Brute Force",
+    "kind":"unseen variant of a known family",
+    "n_test":1470,
+    "detected":0.8578,
+    "benign_false_alarm":0.0071,
+    "most_common_label":"WebAttack",
+    "share_with_that_label":0.82
+  },
+  {
+    "held_out":"Web Attack XSS",
+    "kind":"unseen variant of a known family",
+    "n_test":652,
+    "detected":0.9647,
+    "benign_false_alarm":0.0067,
+    "most_common_label":"WebAttack",
+    "share_with_that_label":0.928
+  },
+  {
+    "held_out":"DDoS",
+    "kind":"entirely new attack family",
+    "n_test":30000,
+    "detected":0.6378,
+    "benign_false_alarm":0.007,
+    "most_common_label":"Benign",
+    "share_with_that_label":0.384
+  },
+  {
+    "held_out":"PortScan",
+    "kind":"entirely new attack family",
+    "n_test":30000,
+    "detected":0.0111,
+    "benign_false_alarm":0.0088,
+    "most_common_label":"Benign",
+    "share_with_that_label":0.998
+  },
+  {
+    "held_out":"Bot",
+    "kind":"entirely new attack family",
+    "n_test":1948,
+    "detected":0.0,
+    "benign_false_alarm":0.0059,
+    "most_common_label":"Benign",
+    "share_with_that_label":1.0
+  }
+]
