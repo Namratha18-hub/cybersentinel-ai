@@ -16,7 +16,8 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from .auth import current_user, hash_password, make_token, read_token, verify_password
-from .db import Base, Explanation, Feedback, Scan, User, engine, get_db, utcnow
+from .db import Base, Explanation, Feedback, PasswordReset, Scan, User, engine, get_db, utcnow
+from .mailer import send_reset_email
 from .email_scoring import scan_email
 from .network_scoring import analyze_csv_text, analyze_sample
 from .scoring import scan_url
@@ -197,6 +198,68 @@ def demo(db: Session = Depends(get_db)):
     db.refresh(user)
     return _token_reply(user)
 
+
+import hashlib
+import os
+from datetime import timezone
+
+RESET_MINUTES = 30
+_RESET_TRIES = {}
+
+
+class ForgotIn(BaseModel):
+    email: str = Field(max_length=255)
+
+
+class ResetIn(BaseModel):
+    token: str = Field(max_length=200)
+    password: str = Field(min_length=8, max_length=200)
+
+
+def _hash_token(t):
+    return hashlib.sha256(t.encode()).hexdigest()
+
+
+@app.post("/auth/forgot")
+def forgot(body: ForgotIn, db: Session = Depends(get_db)):
+    """Always answers the same way, so it cannot be used to find out which emails exist."""
+    email = body.email.strip().lower()
+    now = time.time()
+    n, t0 = _RESET_TRIES.get(email, (0, 0.0))
+    if n >= 3 and now - t0 < 600:
+        return {"status": "ok"}
+    if len(_RESET_TRIES) > 5000:
+        _RESET_TRIES.clear()
+    _RESET_TRIES[email] = ((n + 1) if now - t0 < 600 else 1, now)
+    user = db.query(User).filter(User.email == email).first()
+    if user and not user.is_demo:
+        token = secrets.token_urlsafe(32)
+        db.query(PasswordReset).filter(PasswordReset.user_id == user.id,
+                                       PasswordReset.used.is_(False)).update({"used": True})
+        db.add(PasswordReset(user_id=user.id, token_hash=_hash_token(token),
+                             expires_at=utcnow() + timedelta(minutes=RESET_MINUTES)))
+        db.commit()
+        base = os.environ.get("APP_URL", "http://127.0.0.1:8000").rstrip("/")
+        send_reset_email(user.email, f"{base}/#reset={token}")
+    return {"status": "ok"}
+
+
+@app.post("/auth/reset")
+def reset_password(body: ResetIn, db: Session = Depends(get_db)):
+    row = db.query(PasswordReset).filter(
+        PasswordReset.token_hash == _hash_token(body.token.strip())).first()
+    exp = row.expires_at if row else None
+    if exp is not None and exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if row is None or row.used or exp < utcnow():
+        raise HTTPException(status_code=400,
+                            detail="This reset link is invalid or has expired. Please request a new one.")
+    user = db.get(User, row.user_id)
+    user.password_hash = hash_password(body.password)
+    db.query(PasswordReset).filter(PasswordReset.user_id == row.user_id).update({"used": True})
+    db.commit()
+    _FAILS.pop(user.email, None)
+    return {"status": "password updated"}
 
 @app.get("/auth/me")
 def me(user: User = Depends(current_user)):

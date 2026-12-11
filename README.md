@@ -24,11 +24,11 @@ flowchart LR
 | Module | Measured on | Result | Main caveat |
 |---|---|---|---|
 | URL | A different dataset (PhiUSIIL) that was never used for training | AUC 0.79; 1.1% of legitimate URLs flagged; 30% of phishing caught | Phishing that looks like an ordinary website is often missed |
-| Email | Business email from 29 people never seen in training (713 emails) | 2.8% flagged (it was 66% before Enron emails joined the training data); phishing 99% and spam 97% caught on the held-out split | Old data, so treat it as a proof of concept |
+| Email | Business email from 29 people never seen in training (713 emails) | 2.8% flagged (it was 66% before Enron emails joined the training data); phishing 99% and spam 97% caught on a same-collection held-out split (optimistic) | Old data, so treat it as a proof of concept |
 | Network, known attacks | Held-out time blocks from CIC-IDS2017 | 98.7-100% detected at 1.5% false alarms | One lab network from 2017 |
 | Network, unseen attacks | Each attack type hidden from training in turn | Median 64% detected (range 0-97%) | Behaves like a signature matcher |
 
-Every number comes from data the model did not train on. The full tables, and what failed along the way, are under **Results and limits** below. To try the app, open the live demo and click **Continue as demo user**.
+All numbers are measured on held-out data. The strictest tests are the most reliable ones: a different dataset (URL), people never seen in training (email) and attack types hidden from training (network). Same-source held-out splits, such as 98.7-100% for known network attacks and 99% for phishing emails, are optimistic. The full tables, and what failed along the way, are under **Results and limits** below. To try the app, open the live demo and click **Continue as demo user**.
 ## Features
 
 - **URL scanner:** character n-gram model, a public phishing blocklist and a trusted-site allowlist; shows which parts of the address raised the score.
@@ -38,15 +38,6 @@ Every number comes from data the model did not train on. The full tables, and wh
 - **Live alerts:** WebSocket pushes every High or Critical result to the dashboard immediately.
 - **Accounts:** register and log in, or continue as a temporary demo user. Passwords are hashed with scrypt, sessions use signed tokens, and each user sees only their own scans, history and live alerts.
 - **Storage:** SQLite by default; set `DATABASE_URL` to use PostgreSQL.
-
-## Architecture
-
-    React dashboard  <-->  FastAPI  <-->  SQLite / PostgreSQL
-        (Vite)            |   |   |
-                          |   |   +-- network model (Random Forest, CIC-IDS2017)
-                          |   +------ email model (TF-IDF + logistic regression) --> URL scanner for links
-                          +---------- URL model (char n-grams + logistic regression) + blocklist + allowlist
-    WebSocket /ws/alerts pushes High and Critical results to the dashboard
 
 ## Data sources
 
@@ -85,8 +76,8 @@ Trained on SpamAssassin (ham and spam), the Nazario phishing corpus (2018-2024) 
 |---|---|
 | Normal business email from people never seen in training (713 emails) | 2.8% flagged |
 | Tricky legitimate email (SpamAssassin hard_ham, 35 emails) | 14% flagged (5 emails) |
-| Phishing caught | 99% |
-| Spam caught | 97% |
+| Phishing caught (same-collection split, optimistic) | 99% |
+| Spam caught (same-collection split, optimistic) | 97% |
 
 How this changed: before Enron emails were added to training, **66%** of 4,414 unseen Enron emails were flagged, and the earlier 98% macro-F1 only showed that the model could tell which corpus an email came from. Masking the corpus words changed the false-alarm rate by only 0.3 points, so the improvement is not from the word "enron".
 
@@ -134,7 +125,7 @@ Reading: detection of unfamiliar attacks is partial and uneven. The model catche
 - The network model behaves like a signature matcher: it detects attack types it was trained on, and in a leave-one-attack-out test it caught a median of 64% of unseen attacks (range 0-97%).
 - CIC-IDS2017 comes from one lab network in 2017, each attack ran once, and published research has found labelling errors in it. About 44% of the test flows are attacks, which is far more than on a real network. Results show performance on this benchmark, not on a live network. Infiltration and Heartbleed were dropped (47 flows).
 - The traffic simulator in `tools/` uses training URLs and is for demos only.
-- Accounts have no password reset or email verification. On free hosting the database is temporary, so accounts and scan history are wiped whenever the service restarts.
+- Password reset works through a single-use link that expires after 30 minutes. It is emailed when SMTP settings are configured; otherwise the link is only written to the server log. There is no email verification. On free hosting the database is temporary, so accounts and scan history are wiped whenever the service restarts.
 
 ## Run it
 
@@ -148,7 +139,7 @@ Open http://localhost:5173. The datasets are not in the repository; the scripts 
 
 ## API
 
-`POST /auth/register`, `POST /auth/login`, `POST /auth/demo`, `GET /auth/me`, `POST /scan/url`, `POST /scan/email`, `POST /scan/network`, `POST /scan/network/sample`, `GET /threats`, `GET /scans`, `GET /scans/{id}`, `GET /stats`, `POST /feedback`, `WS /ws/alerts`. All scan endpoints need the token returned by the login endpoints. Interactive docs at http://127.0.0.1:8000/docs.
+`POST /auth/register`, `POST /auth/login`, `POST /auth/demo`, `POST /auth/forgot`, `POST /auth/reset`, `GET /auth/me`, `POST /scan/url`, `POST /scan/email`, `POST /scan/network`, `POST /scan/network/sample`, `GET /threats`, `GET /scans`, `GET /scans/{id}`, `GET /stats`, `POST /feedback`, `WS /ws/alerts`. All scan endpoints need the token returned by the login endpoints. Interactive docs at http://127.0.0.1:8000/docs.
 
 ## Screenshots
 

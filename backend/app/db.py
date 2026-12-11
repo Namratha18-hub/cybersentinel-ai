@@ -34,6 +34,15 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow, index=True)
 
 
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), index=True)
+    token_hash = Column(String(64), index=True)
+    expires_at = Column(DateTime(timezone=True))
+    used = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
 class Scan(Base):
     __tablename__ = "scans"
     id = Column(Integer, primary_key=True)
