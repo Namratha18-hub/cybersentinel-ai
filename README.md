@@ -1,5 +1,7 @@
 # CyberSentinel AI
 
+[![tests](https://github.com/Namratha18-hub/cybersentinel-ai/actions/workflows/tests.yml/badge.svg)](https://github.com/Namratha18-hub/cybersentinel-ai/actions/workflows/tests.yml)
+
 **Live demo:** https://cybersentinel-ai-299r.onrender.com (free hosting: the first visit after 15 idle minutes takes about a minute to wake up, and scan history resets whenever the service restarts)
 
 A cyber threat detection platform that scans **URLs**, **emails** and **network traffic**, gives each scan a 0-100 risk score with a level (Low, Medium, High, Critical), explains why it was flagged, and shows everything on a live dashboard with instant alerts.
