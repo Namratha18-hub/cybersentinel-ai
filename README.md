@@ -8,6 +8,27 @@ A cyber threat detection platform that scans **URLs**, **emails** and **network 
 
 All models are trained on **real, published datasets** (none synthetic). The project reports its weaknesses openly; see "Results and limits".
 
+## At a glance
+
+```mermaid
+flowchart LR
+    U["React dashboard"] -- "HTTPS + login token" --> A["FastAPI"]
+    U <-. "WebSocket alerts" .-> A
+    A --> URL["URL scanner: character n-grams + blocklist + allowlist"]
+    A --> EM["Email scanner: text model, every link checked by the URL scanner"]
+    A --> NET["Network analysis: Random Forest on CIC-IDS2017 flows"]
+    EM --> URL
+    A --> DB[("SQLite or PostgreSQL: users, scans, feedback")]
+```
+
+| Module | Measured on | Result | Main caveat |
+|---|---|---|---|
+| URL | A different dataset (PhiUSIIL) that was never used for training | AUC 0.79; 1.1% of legitimate URLs flagged; 30% of phishing caught | Phishing that looks like an ordinary website is often missed |
+| Email | Business email from 29 people never seen in training (713 emails) | 2.8% flagged (it was 66% before Enron emails joined the training data); phishing 99% and spam 97% caught on the held-out split | Old data, so treat it as a proof of concept |
+| Network, known attacks | Held-out time blocks from CIC-IDS2017 | 98.7-100% detected at 1.5% false alarms | One lab network from 2017 |
+| Network, unseen attacks | Each attack type hidden from training in turn | Median 64% detected (range 0-97%) | Behaves like a signature matcher |
+
+Every number comes from data the model did not train on. The full tables, and what failed along the way, are under **Results and limits** below. To try the app, open the live demo and click **Continue as demo user**.
 ## Features
 
 - **URL scanner:** character n-gram model, a public phishing blocklist and a trusted-site allowlist; shows which parts of the address raised the score.
